@@ -7,12 +7,12 @@
   "description": "Convert a Chrome extension into a Firefox add-on and install it.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/magicelk235/Lavaduct.git"
+    "url": "git+https://github.com/Wodiom/Lavaduct.git"
   },
   "bugs": {
-    "url": "https://github.com/magicelk235/Lavaduct/issues"
+    "url": "https://github.com/Wodiom/Lavaduct/issues"
   },
-  "homepage": "https://github.com/magicelk235/Lavaduct#readme",
+  "homepage": "https://wodiom.com/lavaduct-cli/",
   "type": "module",
   "bin": {
     "lavaduct": "dist/cli.js"
