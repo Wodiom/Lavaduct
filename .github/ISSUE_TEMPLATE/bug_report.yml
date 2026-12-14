@@ -1,0 +1,43 @@
+name: Bug report
+description: A conversion fails, a converted add-on misbehaves, or lavaduct itself does something wrong
+labels: ["bug"]
+body:
+  - type: input
+    id: lavaduct-version
+    attributes:
+      label: lavaduct version
+      description: Output of `lavaduct --version`
+      placeholder: "e.g. 0.1.6"
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: OS and Firefox version
+      description: "`lavaduct --doctor` lists the Firefox installs it finds"
+      placeholder: "e.g. macOS 26.2, Firefox 160, or Windows 11, Firefox 160"
+    validations:
+      required: true
+  - type: input
+    id: extension
+    attributes:
+      label: Extension
+      description: Chrome Web Store link, or name and version. Attach the .crx or .zip if it isn't on the store.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you expected, what you got instead, and the command's output in a code block.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The exact command you ran, plus anything you did in Firefox.
+      placeholder: |
+        1. lavaduct "<store link>" --install
+        2.
+        3.
+    validations:
+      required: true

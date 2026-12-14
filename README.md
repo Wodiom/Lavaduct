@@ -1,4 +1,23 @@
-# lavaduct
+<div align="center">
+
+# Lavaduct CLI
+
+A command-line tool for extension developers and Firefox users that converts a Chrome extension into a Firefox add-on and installs it.
+
+<img src="https://wodiom.com/lavaduct/assets/lavaduct-og.jpg" alt="Lavaduct: run Chrome extensions in Firefox" width="760">
+
+**[Install from npm](https://www.npmjs.com/package/@wodiom/lavaduct)** · [Website](https://wodiom.com/lavaduct-cli/) · [Docs](https://wodiom.com/lavaduct-cli/docs/)
+
+[![npm](https://img.shields.io/npm/v/%40wodiom%2Flavaduct)](https://www.npmjs.com/package/@wodiom/lavaduct)
+[![Node.js 22.13+](https://img.shields.io/node/v/%40wodiom%2Flavaduct)](https://nodejs.org/)
+[![License: PolyForm Shield 1.0.0](https://img.shields.io/badge/license-PolyForm%20Shield%201.0.0-blue)](LICENSE)
+
+</div>
+
+```
+npm install -g @wodiom/lavaduct
+lavaduct "https://chromewebstore.google.com/detail/dark-reader/eimadpbcbfnmbkopoojfekhnkhdbieeh" --install
+```
 
 lavaduct converts a Chrome extension into a Firefox add-on and can install it for you. It
 unpacks the extension, reports what Firefox will refuse, rewrites the manifest for
@@ -9,13 +28,8 @@ build that allows it, or loaded temporarily.
 
 lavaduct is a standalone command-line tool. It is also the engine behind the
 [Lavaduct app](https://github.com/Wodiom/Lavaduct-app) for Windows, Linux and macOS, which
-does the same conversion and install without a terminal.
-
-## Requirements
-
-- Node.js 22.13 or newer. lavaduct has no runtime dependencies.
-- macOS, Windows or Linux.
-- Firefox, but only for installing. Converting and analyzing work without it.
+does the same conversion and install without a terminal and keeps add-ons installed
+after Firefox quits.
 
 ## Install
 
@@ -23,15 +37,13 @@ does the same conversion and install without a terminal.
 npm install -g @wodiom/lavaduct
 ```
 
-To run it from a checkout instead:
+To run it from a checkout instead, see [Building from source](#building-from-source).
 
-```
-npm install
-npm run build
-node dist/cli.js <input> [options]
-```
+## Requirements
 
-`npm link` puts the `lavaduct` command on your PATH from the checkout.
+- Node.js 22.13 or newer. lavaduct has no runtime dependencies.
+- macOS, Windows or Linux.
+- Firefox, but only for installing. Converting and analyzing work without it.
 
 ## Usage
 
@@ -350,10 +362,36 @@ blocked or failed or an install didn't happen, and 2 for invalid options. In a
 batch, every input is converted on its own and the exit code is 1 if any of them
 failed.
 
-## License
+## Documentation
 
-Licensed under the [PolyForm Shield License 1.0.0](LICENSE). Copyright (c) 2026
-Yehonatan Cohen (magicelk235). You may freely use, modify, and share it, but you
-may not use lavaduct to build a product that competes with it.
+Every flag, the install routes, the runtime shim and the Firefox quirks behind
+them are documented at [wodiom.com/lavaduct-cli/docs](https://wodiom.com/lavaduct-cli/docs/)
+and in the [wiki](https://github.com/Wodiom/Lavaduct/wiki).
+
+## Privacy
 
 lavaduct collects no data; see the [privacy policy](PRIVACY.md).
+
+## Building from source
+
+```
+npm install
+npm run build
+node dist/cli.js <input> [options]
+```
+
+`npm link` puts the `lavaduct` command on your PATH from the checkout. `npm test`
+builds and runs the test suite, and `npm run typecheck` checks types without
+building.
+
+## Feedback
+
+[Open an issue](https://github.com/Wodiom/Lavaduct/issues/new/choose) for a bug or
+an extension that doesn't convert. See [CONTRIBUTING.md](CONTRIBUTING.md) if you
+want to send a fix.
+
+## License
+
+PolyForm Shield 1.0.0: free to use, modify and share, but you can't use it to build
+a competing product. See [LICENSE](LICENSE). Copyright (c) 2026 Yehonatan Cohen
+(magicelk235).

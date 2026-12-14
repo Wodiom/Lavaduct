@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Lavaduct CLI website and docs
+    url: https://wodiom.com/lavaduct-cli/
+    about: Every flag, the install routes and the known Firefox limits.
+  - name: Lavaduct app
+    url: https://wodiom.com/lavaduct/
+    about: Questions about the Lavaduct app for Windows, Linux and macOS go to its own repo or support@wodiom.com.
