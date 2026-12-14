@@ -4,7 +4,7 @@
 
 A command-line tool for extension developers and Firefox users that converts a Chrome extension into a Firefox add-on and installs it.
 
-<img src="https://wodiom.com/lavaduct/assets/lavaduct-og.jpg" alt="Lavaduct: run Chrome extensions in Firefox" width="760">
+<img src="https://raw.githubusercontent.com/Wodiom/Lavaduct/main/.github/media/analyze.png" alt="lavaduct --analyze reporting what Firefox will refuse in Dark Reader" width="760">
 
 **[Install from npm](https://www.npmjs.com/package/@wodiom/lavaduct)** · [Website](https://wodiom.com/lavaduct-cli/) · [Docs](https://wodiom.com/lavaduct-cli/docs/)
 
@@ -25,11 +25,6 @@ Firefox, adds a small runtime shim for the Chrome APIs Firefox lacks, and packs 
 result as an `.xpi`. It then gets the add-on into Firefox in one of three ways:
 signed by Mozilla through addons.mozilla.org (AMO), installed unsigned into a Firefox
 build that allows it, or loaded temporarily.
-
-lavaduct is a standalone command-line tool. It is also the engine behind the
-[Lavaduct app](https://github.com/Wodiom/Lavaduct-app) for Windows, Linux and macOS, which
-does the same conversion and install without a terminal and keeps add-ons installed
-after Firefox quits.
 
 ## Install
 
