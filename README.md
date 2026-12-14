@@ -37,8 +37,6 @@ after Firefox quits.
 npm install -g @wodiom/lavaduct
 ```
 
-To run it from a checkout instead, see [Building from source](#building-from-source).
-
 ## Requirements
 
 - Node.js 22.13 or newer. lavaduct has no runtime dependencies.
@@ -371,18 +369,6 @@ and in the [wiki](https://github.com/Wodiom/Lavaduct/wiki).
 ## Privacy
 
 lavaduct collects no data; see the [privacy policy](PRIVACY.md).
-
-## Building from source
-
-```
-npm install
-npm run build
-node dist/cli.js <input> [options]
-```
-
-`npm link` puts the `lavaduct` command on your PATH from the checkout. `npm test`
-builds and runs the test suite, and `npm run typecheck` checks types without
-building.
 
 ## Feedback
 
