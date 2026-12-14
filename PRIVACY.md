@@ -75,4 +75,4 @@ above.
 ## Contact
 
 Questions? Email support@magicelklabs.com, or open an issue at
-<https://github.com/magicelk235/Lavaduct/issues>.
+<https://github.com/Wodiom/Lavaduct/issues>.

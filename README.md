@@ -393,5 +393,4 @@ want to send a fix.
 ## License
 
 PolyForm Shield 1.0.0: free to use, modify and share, but you can't use it to build
-a competing product. See [LICENSE](LICENSE). Copyright (c) 2026 Yehonatan Cohen
-(magicelk235).
+a competing product. See [LICENSE](LICENSE). Copyright (c) 2026 Wodiom.

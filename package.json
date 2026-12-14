@@ -31,7 +31,7 @@
     "prepare": "npm run build",
     "prepublishOnly": "npm run build"
   },
-  "author": "magicelk235",
+  "author": "Wodiom",
   "engines": {
     "node": ">=22.13"
   },
