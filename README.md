@@ -4,7 +4,7 @@
 
 A command-line tool for extension developers and Firefox users that converts a Chrome extension into a Firefox add-on and installs it.
 
-<img src="https://raw.githubusercontent.com/Wodiom/Lavaduct/main/.github/media/analyze.png" alt="lavaduct --analyze reporting what Firefox will refuse in Dark Reader" width="760">
+<img src="https://raw.githubusercontent.com/Wodiom/Lavaduct/main/.github/media/poster.png" alt="A diff: .crx struck out on a Chrome line, .xpi added in orange on a Firefox line, above the words Port your Chrome extension to Firefox" width="760">
 
 **[Install from npm](https://www.npmjs.com/package/@wodiom/lavaduct)** · [Website](https://wodiom.com/lavaduct-cli/) · [Docs](https://wodiom.com/lavaduct-cli/docs/)
 
