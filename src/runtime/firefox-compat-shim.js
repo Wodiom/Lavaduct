@@ -326,7 +326,8 @@
     var nativeRemove = ev.removeListener;
     var nativeHas = ev.hasListener;
     wrappedMessageEvents.push({ ev: ev, add: nativeAdd });
-    var wrappers = new Map();
+    // Weak, so a listener the add-on removes and lets go of isn't kept alive here.
+    var wrappers = new WeakMap();
     function wrap(fn) {
       var w = wrappers.get(fn);
       if (!w) {
