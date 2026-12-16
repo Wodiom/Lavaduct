@@ -1233,10 +1233,12 @@ function importsFromLiteralList(src: string, callAt: number, arg: string): strin
 // `!function(){try{…e._sentryDebugIds[n]="<id>"…}catch(e){}}();`) and followed
 // only by a sourcemap or debugId pragma. Anything else before/after is real
 // top-level code — that's an entry script, not a registration, and must not be
-// loaded into the background.
+// loaded into the background. A block comment ends at its first "*/": letting
+// it run on into the next one made a rejection exponential in the number of
+// comments.
 const SENTRY_DEBUG_ID_SNIPPET = String.raw`!function\(\)\{try\{(?:(?!\}catch\()[\s\S]){0,1000}?_sentryDebugIds(?:(?!\}catch\()[\s\S]){0,1000}?\}catch\([\w$]+\)\{\}\}\(\);?`;
-const CHUNK_PREFIX_RE = new RegExp(String.raw`^(?:\uFEFF|\s|;|["']use strict["'];?|\/\/[^\n]*(?:\n|$)|\/\*[\s\S]*?\*\/|${SENTRY_DEBUG_ID_SNIPPET})*$`);
-const CHUNK_SUFFIX_RE = /^(?:\s|;|\/\/[#@][^\n]*(?:\n|$)|\/\*[#@][\s\S]*?\*\/)*$/;
+const CHUNK_PREFIX_RE = new RegExp(String.raw`^(?:\uFEFF|\s|;|["']use strict["'];?|\/\/[^\n]*(?:\n|$)|\/\*(?:(?!\*\/)[\s\S])*\*\/|${SENTRY_DEBUG_ID_SNIPPET})*$`);
+const CHUNK_SUFFIX_RE = /^(?:\s|;|\/\/[#@][^\n]*(?:\n|$)|\/\*[#@](?:(?!\*\/)[\s\S])*\*\/)*$/;
 
 /**
  * Find every webpack async chunk belonging to the worker's bundle: the worker
