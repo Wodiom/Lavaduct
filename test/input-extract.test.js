@@ -1,6 +1,6 @@
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createHash, randomBytes } from "node:crypto";
@@ -8,7 +8,15 @@ import { extractExtension } from "../dist/input/extract.js";
 import { zipDirectory } from "../dist/zip/write.js";
 
 const CORPUS = "/Users/magicelk235/Desktop/Projects/magicelklabs/aqueduct/test extensions";
-const tmp = (p = "input-extract-") => mkdtempSync(join(tmpdir(), p));
+const made = [];
+const tmp = (p = "input-extract-") => {
+  const dir = mkdtempSync(join(tmpdir(), p));
+  made.push(dir);
+  return dir;
+};
+after(() => {
+  for (const dir of made) rmSync(dir, { recursive: true, force: true });
+});
 
 for (const file of ["dark reader.crx", "Lighthouse.zip"]) {
   const path = join(CORPUS, file);

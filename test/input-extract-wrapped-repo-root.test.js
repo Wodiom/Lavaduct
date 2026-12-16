@@ -1,12 +1,20 @@
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { extractExtension } from "../dist/input/extract.js";
 import { zipDirectory } from "../dist/zip/write.js";
 
-const tmp = () => mkdtempSync(join(tmpdir(), "input-extract-wrapped-"));
+const made = [];
+const tmp = () => {
+  const dir = mkdtempSync(join(tmpdir(), "input-extract-wrapped-"));
+  made.push(dir);
+  return dir;
+};
+after(() => {
+  for (const dir of made) rmSync(dir, { recursive: true, force: true });
+});
 
 function zipOf(files) {
   const src = tmp();
