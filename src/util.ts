@@ -1,5 +1,5 @@
 import { spawnSync, type SpawnSyncOptions } from "node:child_process";
-import { cpSync, existsSync, renameSync, rmSync, statSync } from "node:fs";
+import { statSync } from "node:fs";
 import { delimiter, extname, isAbsolute, join } from "node:path";
 
 const RESET = "\x1b[0m";
@@ -101,20 +101,4 @@ export function warn(msg: string): void {
 }
 export function fail(msg: string): void {
   console.error(`${color("red", "✗")} ${msg}`);
-}
-
-/** Move a file or directory to `dest`, replacing it. Falls back to copy+delete across volumes. */
-export function moveInto(src: string, dest: string): boolean {
-  if (existsSync(dest)) rmSync(dest, { recursive: true, force: true });
-  try {
-    renameSync(src, dest);
-  } catch {
-    try {
-      cpSync(src, dest, { recursive: true });
-    } catch {
-      return false;
-    }
-    rmSync(src, { recursive: true, force: true });
-  }
-  return existsSync(dest);
 }
