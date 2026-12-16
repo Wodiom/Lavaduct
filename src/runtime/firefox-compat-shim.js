@@ -4665,6 +4665,159 @@
     });
   }
 
+  // ── webNavigation filters without a url list ───────────────────────────────
+  // Chrome's webNavigation filters are all optional: a listener added with {}
+  // or with keys Chrome doesn't filter on (Acrobat's
+  // onBeforeNavigate.addListener(fn, { frameType: "outermost_frame" })) hears
+  // every navigation. Firefox's schema requires a non-empty url list and
+  // refuses any other key ("Type error for parameter filters (Property "url" is
+  // required)", measured in Firefox 161), and the throw ends the script: the
+  // listeners Acrobat's background registers after that one never were. A
+  // filter without url is left out, and one with url keeps only that, which
+  // Firefox checks as Chrome does. The add-on's function goes to Firefox as it
+  // is. Only emitted for a bundle that uses webNavigation.
+  function installWebNavigationFilters() {
+    if (!CONFIG.webNavigationFilters) return;
+    var seen = [];
+    namespaces.forEach(function (ns) {
+      var nav = null;
+      try { nav = ns.webNavigation; } catch (e) {}
+      if (!nav || typeof nav !== "object") return;
+      Object.keys(nav).forEach(function (key) {
+        var ev = null;
+        try { ev = nav[key]; } catch (e) {}
+        if (!/^on[A-Z]/.test(key) || !ev || typeof ev.addListener !== "function" || seen.indexOf(ev) >= 0) return;
+        seen.push(ev);
+        var add = ev.addListener;
+        replaceMember(ev, "addListener", function (fn, filter) {
+          if (arguments.length < 2 || !filter || typeof filter !== "object" || Array.isArray(filter)) return add.apply(ev, arguments);
+          var url = filter.url;
+          return url === undefined ? add.call(ev, fn) : add.call(ev, fn, { url: url });
+        });
+      });
+    });
+  }
+
+  // ── lastError while a port's onDisconnect runs ─────────────────────────────
+  // Chrome says why a port the add-on opened went down through
+  // runtime.lastError while onDisconnect runs: "Could not establish
+  // connection. Receiving end does not exist.", or for connectNative
+  // "Specified native messaging host not found." Firefox puts the error on
+  // port.error and leaves lastError null (measured in Firefox 161), so code
+  // that tests lastError there never sees the failure, and code that reads
+  // its message throws: Acrobat's native host check, "can't access property
+  // "message", chrome.runtime.lastError is null". For ports from
+  // runtime.connect, runtime.connectNative and tabs.connect, an onDisconnect
+  // listener runs with lastError set to port.error, in Chrome's words for the
+  // native messaging errors Chrome words differently. The add-on's function is
+  // wrapped once per port, keyed by itself, so removeListener and hasListener
+  // still find it. Only emitted for a bundle that reads lastError and listens
+  // for onDisconnect.
+  var CHROME_PORT_ERRORS = [
+    [/^No such native application /, "Specified native messaging host not found."],
+    [/^This extension does not have permission to use native application /, "Access to the specified native messaging host is forbidden."],
+  ];
+
+  function chromePortError(err) {
+    var message = errorMessage(err);
+    for (var i = 0; i < CHROME_PORT_ERRORS.length; i++) {
+      if (CHROME_PORT_ERRORS[i][0].test(message)) return CHROME_PORT_ERRORS[i][1];
+    }
+    return message;
+  }
+
+  // Run fn with lastError set on every namespace: in MV2 pages chrome and
+  // browser each have their own runtime.
+  function withLastErrorEverywhere(err, fn, from) {
+    var i = from || 0;
+    if (i >= namespaces.length) return fn();
+    withLastError(namespaces[i], err, function () { withLastErrorEverywhere(err, fn, i + 1); });
+  }
+
+  function installPortDisconnectError() {
+    if (!CONFIG.portDisconnectError || typeof WeakMap !== "function" || typeof WeakSet !== "function") return;
+    var patched = new WeakSet();
+    function patchPort(port) {
+      if (!port || typeof port !== "object" || patched.has(port)) return port;
+      var ev = null;
+      try { ev = port.onDisconnect; } catch (e) {}
+      if (!ev || typeof ev.addListener !== "function") return port;
+      patched.add(port);
+      var add = ev.addListener, remove = ev.removeListener, has = ev.hasListener;
+      var wrappers = new WeakMap();
+      function wrapperOf(fn) {
+        var w = wrappers.get(fn);
+        if (!w) {
+          w = function () {
+            var self = this, args = arguments, err = null, result;
+            try { err = port.error; } catch (e) {}
+            if (!err) return fn.apply(self, args);
+            withLastErrorEverywhere(chromePortError(err), function () { result = fn.apply(self, args); });
+            return result;
+          };
+          wrappers.set(fn, w);
+        }
+        return w;
+      }
+      replaceMember(ev, "addListener", function (fn) {
+        if (typeof fn !== "function") return add.apply(ev, arguments);
+        return add.call(ev, wrapperOf(fn));
+      });
+      if (typeof remove === "function") {
+        replaceMember(ev, "removeListener", function (fn) {
+          return remove.call(ev, (typeof fn === "function" && wrappers.get(fn)) || fn);
+        });
+      }
+      if (typeof has === "function") {
+        replaceMember(ev, "hasListener", function (fn) {
+          return has.call(ev, (typeof fn === "function" && wrappers.get(fn)) || fn);
+        });
+      }
+      return port;
+    }
+    namespaces.forEach(function (ns) {
+      [["runtime", "connect"], ["runtime", "connectNative"], ["tabs", "connect"]].forEach(function (pair) {
+        var obj = null;
+        try { obj = ns[pair[0]]; } catch (e) {}
+        var original = obj && obj[pair[1]];
+        if (typeof original !== "function") return;
+        replaceMember(obj, pair[1], function () { return patchPort(original.apply(obj, arguments)); });
+      });
+    });
+  }
+
+  // ── lastError without an error ─────────────────────────────────────────────
+  // Chrome's runtime.lastError is undefined when there is no error; Firefox's
+  // is null, outside callbacks and inside a callback that succeeded (measured
+  // in Firefox 161). Code that tests for undefined reads every success as a
+  // failure: LastPass sets privacy.services.passwordSavingEnabled and checks
+  // `void 0 === chrome.runtime.lastError`, so it told the user it couldn't
+  // change the setting. runtime.lastError and extension.lastError keep
+  // Firefox's getter and setter, and read null as undefined. Only emitted for a
+  // bundle that compares lastError with undefined.
+  function installLastErrorUndefined() {
+    if (!CONFIG.lastErrorUndefined) return;
+    namespaces.forEach(function (ns) {
+      ["runtime", "extension"].forEach(function (name) {
+        var obj = null;
+        try { obj = ns[name]; } catch (e) {}
+        if (!obj || typeof obj !== "object") return;
+        var d = Object.getOwnPropertyDescriptor(obj, "lastError");
+        if (!d || typeof d.get !== "function" || !d.configurable) return;
+        var get = d.get;
+        Object.defineProperty(obj, "lastError", {
+          get: function () {
+            var v = get.call(this);
+            return v === null ? undefined : v;
+          },
+          set: d.set,
+          enumerable: d.enumerable,
+          configurable: true,
+        });
+      });
+    });
+  }
+
   // Calls visit(ev) once for every event object (an `on…` member with
   // addListener) the namespaces hold at most three levels down
   // (chrome.devtools.network.onNavigated); chrome and browser share them.
@@ -4966,5 +5119,8 @@
   try { installProxySettings(); } catch (e) { dbg("proxy.settings shim failed:", errorMessage(e)); }
   try { installPromiseOnlyCallbacks(); } catch (e) { dbg("promise-only callback shim failed:", errorMessage(e)); }
   try { installEventHasListeners(); } catch (e) { dbg("event hasListeners shim failed:", errorMessage(e)); }
+  try { installWebNavigationFilters(); } catch (e) { dbg("webNavigation filter shim failed:", errorMessage(e)); }
+  try { installPortDisconnectError(); } catch (e) { dbg("port disconnect lastError shim failed:", errorMessage(e)); }
+  try { installLastErrorUndefined(); } catch (e) { dbg("lastError undefined shim failed:", errorMessage(e)); }
   // __SHIM_DEBUGGER__
 })();

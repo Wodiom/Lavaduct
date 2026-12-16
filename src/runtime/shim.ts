@@ -173,6 +173,16 @@ const BROWSER_ACTION_MEMBER_RE = /\bbrowserAction\s*(?:\?\.|\.)\s*[A-Za-z_$]/;
 // Chrome's event.hasListeners(), which takes no argument (an emitter's
 // hasListeners("name") isn't it).
 const HAS_LISTENERS_CALL_RE = /\.\s*hasListeners\s*\(\s*\)/;
+// webNavigation, whose listener filters Firefox checks more strictly than Chrome.
+const WEB_NAVIGATION_RE = /\bwebNavigation\b/;
+// A port's onDisconnect and runtime.lastError: Chrome reports a port's error
+// through the second while the first runs.
+const ON_DISCONNECT_RE = /\bonDisconnect\b/;
+const LAST_ERROR_RE = /\blastError\b/;
+// lastError compared with undefined, which Chrome gives when there is no error
+// and Firefox gives as null.
+const LAST_ERROR_UNDEFINED_RE =
+  /(?:\bvoid 0|\bundefined)\s*[!=]==?\s*[\w$.]*\blastError\b|\blastError\s*[!=]==?\s*(?:void 0|undefined)\b|\btypeof\s*\(?\s*[\w$.]*\blastError\b/;
 // Methods Firefox only promises and Chrome calls back from (the shim's
 // PROMISE_ONLY, userScripts aside), by name.
 const PROMISE_ONLY_CALL_RE = /\.\s*(getBadgeTextColor|setBadgeTextColor|isEnabled|openPopup|setPopup|discard|ungroup)\b/g;
@@ -304,6 +314,10 @@ interface Usage {
   storageGlobalsAssigned: string[];
   falsyListenerArg: boolean;
   hasListenersCall: boolean;
+  webNavigation: boolean;
+  onDisconnect: boolean;
+  lastError: boolean;
+  lastErrorUndefined: boolean;
   browserAction: boolean;
   promiseOnlyCalls: string[];
   sessionAccess: boolean;
@@ -325,6 +339,7 @@ function scanUsage(dir: string, chromeId = ""): Usage {
     serviceWorkerClients: false, serviceWorkerRegistration: false, serviceWorkerState: false, pushManager: false, serviceWorkerManifest: false, serviceWorkerLifecycle: false, locks: false, permissions: false,
     extraHeaders: false, chromeNetErrors: false, browserActionContext: false, bodyJson: false, builtinAliasWrite: false, firefoxAware: false, storage: false, proxySettings: false, messaging: false, customEvent: false, storageGlobalsAssigned: [], falsyListenerArg: false, injectsFiles: false, injectsCss: false, declarativeContent: false, browserAction: false, cookieStoreId: false, frozenKey: false, consolePatch: false,
     promiseOnlyCalls: [], sessionAccess: false, runtimeId: false, selectorCall: false, chromeIdLiteral: false, windowMethodTaken: false, homepageUrl: false, hasListenersCall: false, patchedMembers: new Map(),
+    webNavigation: false, onDisconnect: false, lastError: false, lastErrorUndefined: false,
   };
   const ownId = chromeId.toLowerCase();
   for (const file of walkScripts(dir, [], [".js", ".mjs", ".html", ".htm", ".css"])) {
@@ -371,6 +386,10 @@ function scanUsage(dir: string, chromeId = ""): Usage {
       }
       if (!found.falsyListenerArg) found.falsyListenerArg = hasFalsyListenerArg(src);
       if (!found.hasListenersCall) found.hasListenersCall = HAS_LISTENERS_CALL_RE.test(src);
+      if (!found.webNavigation) found.webNavigation = WEB_NAVIGATION_RE.test(src);
+      if (!found.onDisconnect) found.onDisconnect = ON_DISCONNECT_RE.test(src);
+      if (!found.lastError) found.lastError = LAST_ERROR_RE.test(src);
+      if (!found.lastErrorUndefined) found.lastErrorUndefined = LAST_ERROR_UNDEFINED_RE.test(src);
       if (!found.browserAction) found.browserAction = BROWSER_ACTION_MEMBER_RE.test(src);
       if (!found.cookieStoreId) found.cookieStoreId = COOKIE_STORE_ID_RE.test(src);
       if (!found.frozenKey) found.frozenKey = FROZEN_KEY_RE.test(src);
@@ -491,6 +510,9 @@ function shimSource(dir: string, config: ShimConfig): string {
     storageGlobalsAssigned: config.serviceWorker === true ? usage.storageGlobalsAssigned.sort() : [],
     falsyListenerArgs: usage.falsyListenerArg,
     eventHasListeners: usage.hasListenersCall,
+    webNavigationFilters: usage.webNavigation,
+    portDisconnectError: usage.onDisconnect && usage.lastError,
+    lastErrorUndefined: usage.lastErrorUndefined,
     browserActionAlias: usage.browserAction,
     promiseOnlyCalls: usage.promiseOnlyCalls.sort(),
     sessionAccess: usage.sessionAccess,
