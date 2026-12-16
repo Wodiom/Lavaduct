@@ -42,13 +42,36 @@ function readServerPort(file: string): number | undefined {
   }
 }
 
-function connect(port: number): Promise<WebSocket> {
+/**
+ * Open the session socket. A handshake that never finishes (an agent that
+ * accepted the connection and then stalled) is given up after `timeoutMs`, so
+ * the caller's own deadline still applies.
+ */
+function connect(port: number, timeoutMs: number): Promise<WebSocket> {
   return new Promise((resolvePromise, reject) => {
     // The agent listens on IPv4 loopback only. A BiDi-only session lives at
     // /session; Node's WebSocket sends no Origin header, which the agent requires.
     const ws = new WebSocket(`ws://127.0.0.1:${port}/session`);
-    ws.addEventListener("open", () => resolvePromise(ws), { once: true });
-    ws.addEventListener("error", () => reject(new Error(`can't connect to port ${port}`)), { once: true });
+    const timer = setTimeout(() => {
+      ws.close();
+      reject(new Error(`the handshake on port ${port} didn't finish`));
+    }, Math.max(timeoutMs, 1_000));
+    ws.addEventListener(
+      "open",
+      () => {
+        clearTimeout(timer);
+        resolvePromise(ws);
+      },
+      { once: true },
+    );
+    ws.addEventListener(
+      "error",
+      () => {
+        clearTimeout(timer);
+        reject(new Error(`can't connect to port ${port}`));
+      },
+      { once: true },
+    );
   });
 }
 
@@ -110,7 +133,7 @@ export class BidiSession {
       if (failure) break;
       const port = readServerPort(serverFile);
       if (port) {
-        ws = await connect(port).catch((err: Error) => {
+        ws = await connect(port, deadline - Date.now()).catch((err: Error) => {
           lastError = err.message;
           return undefined;
         });
