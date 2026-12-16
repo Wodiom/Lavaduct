@@ -232,6 +232,12 @@ export function countBlocking(issues: Issue[], strict = false): number {
 
 const HEADING: Record<Severity, string> = { error: "Errors", warning: "Warnings", info: "Info" };
 
+// Names and issue text quote the extension's own strings (__MSG_name__, <all_urls>,
+// *://*/*), which Markdown would read as emphasis, HTML or links.
+function escapeMarkdown(text: string): string {
+  return text.replace(/[\\`*_[\]<>~]/g, "\\$&");
+}
+
 export interface ReportMeta {
   name: string;
   version?: string;
@@ -266,7 +272,7 @@ export function buildReportMarkdown(meta: ReportMeta, issues: Issue[]): string {
     : `${blocking} blocking issue(s)${meta.strict ? " (--strict: warnings count as blocking)" : ""}. Use --force to convert anyway`;
 
   const lines: string[] = [
-    `# Conversion report: ${meta.name}`,
+    `# Conversion report: ${escapeMarkdown(meta.name)}`,
     "",
     `- Status: ${status}`,
     `- Version: ${meta.version ?? "(none)"}`,
@@ -297,8 +303,8 @@ export function buildReportMarkdown(meta: ReportMeta, issues: Issue[]): string {
     for (const i of group) {
       const loc = i.file ? ` \`${i.file}${i.line ? `:${i.line}` : ""}\`` : "";
       const tag = i.shimmed ? " _(shimmed, handled at runtime)_" : i.autoFixed ? " _(auto-fixed)_" : "";
-      lines.push(`- **[${i.category}]**${loc}${tag}: ${i.message}`);
-      if (i.fix) lines.push(`  - ${i.autoFixed ? "" : "fix: "}${i.fix}`);
+      lines.push(`- **[${i.category}]**${loc}${tag}: ${escapeMarkdown(i.message)}`);
+      if (i.fix) lines.push(`  - ${i.autoFixed ? "" : "fix: "}${escapeMarkdown(i.fix)}`);
     }
     lines.push("");
   }

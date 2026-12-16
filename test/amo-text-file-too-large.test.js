@@ -65,5 +65,5 @@ test("--sign amo stops before uploading, even with --force", (t) => {
   assert.equal(res.code, 1, res.stderr);
   assert.match(res.stderr, /AMO won't sign an add-on with text files of 5 MiB or more \(bg\.js\); nothing was uploaded/);
   assert.doesNotMatch(res.stdout + res.stderr, /network blocked/);
-  assert.match(readFileSync(join(out, "CONVERSION_REPORT.md"), "utf-8"), /bg\.js.*FILE_TOO_LARGE/);
+  assert.match(readFileSync(join(out, "CONVERSION_REPORT.md"), "utf-8"), /bg\.js.*FILE\\_TOO\\_LARGE/);
 });
