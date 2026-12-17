@@ -10,7 +10,9 @@ permissions:
 
 jobs:
   publish:
-    runs-on: macos-latest
+    # Linux, where hosted runners are plentiful: a macOS runner that GitHub
+    # can't provide cancels the job before it starts.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
