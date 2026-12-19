@@ -6,7 +6,7 @@ A command-line tool for extension developers and Firefox users that converts a C
 
 <img src="https://raw.githubusercontent.com/Wodiom/Lavaduct/main/.github/media/poster.png" alt="A diff: .crx struck out on a Chrome line, .xpi added in orange on a Firefox line, above the words Port your Chrome extension to Firefox" width="760">
 
-**[Install from npm](https://www.npmjs.com/package/@wodiom/lavaduct)** · [Website](https://wodiom.com/lavaduct-cli/) · [Docs](https://wodiom.com/lavaduct-cli/docs/)
+**[Install from npm](https://www.npmjs.com/package/@wodiom/lavaduct)** · [Website](https://wodiom.com/lavaduct-cli/?utm_source=github&utm_medium=readme&utm_campaign=lavaduct-cli) · [Docs](https://wodiom.com/lavaduct-cli/docs/?utm_source=github&utm_medium=readme&utm_campaign=lavaduct-cli)
 
 [![npm](https://img.shields.io/npm/v/%40wodiom%2Flavaduct)](https://www.npmjs.com/package/@wodiom/lavaduct)
 [![Node.js 22.13+](https://img.shields.io/node/v/%40wodiom%2Flavaduct)](https://nodejs.org/)
@@ -358,7 +358,7 @@ failed.
 ## Documentation
 
 Every flag, the install routes, the runtime shim and the Firefox quirks behind
-them are documented at [wodiom.com/lavaduct-cli/docs](https://wodiom.com/lavaduct-cli/docs/)
+them are documented at [wodiom.com/lavaduct-cli/docs](https://wodiom.com/lavaduct-cli/docs/?utm_source=github&utm_medium=readme&utm_campaign=lavaduct-cli)
 and in the [wiki](https://github.com/Wodiom/Lavaduct/wiki).
 
 ## Privacy
